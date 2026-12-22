@@ -1,0 +1,10 @@
+fastapi>=0.122,<1
+uvicorn[standard]>=0.38,<1
+sqlalchemy>=2.0.45,<2.1
+cryptography>=46
+argon2-cffi>=25
+networkx>=3.4
+scikit-learn>=1.7
+psycopg[binary]>=3.2
+httpx>=0.28,<1
+pytest>=8

@@ -1,0 +1,37 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: somnia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-somnia}
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U somnia -h 127.0.0.1"]
+      interval: 3s
+      retries: 30
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://somnia:${POSTGRES_PASSWORD:-local-somnia}@db/somnia
+      SOMNIA_KEY: ${SOMNIA_KEY:-}
+      SOMNIA_ORIGINS: ${SOMNIA_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SECURE_COOKIES: ${SECURE_COOKIES:-0}
+      DEMO: ${DEMO:-1}
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["keys:/journal"]
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+      args:
+        NEXT_PUBLIC_API: ${NEXT_PUBLIC_API:-}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  keys:
+  pg:
